@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Product — OmniMarket</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="shared.css"/>
+<style>
+.product-layout{max-width:1100px;margin:2rem auto;padding:0 2rem;display:grid;grid-template-columns:1fr 380px;gap:2.5rem;align-items:start;}
+.product-gallery{background:#fff;border-radius:20px;border:1px solid #f0f0f0;overflow:hidden;}
+.main-image{height:380px;display:flex;align-items:center;justify-content:center;font-size:7rem;background:#fff8f0;border-bottom:1px solid #f5f5f5;}
+.thumb-row{display:flex;gap:.6rem;padding:1rem;}
+.thumb{width:70px;height:60px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;cursor:pointer;border:2px solid #f0f0f0;background:#fafafa;transition:border-color .2s;}
+.thumb.active,.thumb:hover{border-color:#ff6b2b;background:#fff3e8;}
+.product-desc-box{background:#fff;border-radius:20px;border:1px solid #f0f0f0;padding:1.8rem;margin-top:1.5rem;}
+.product-desc-box h3{font-size:1rem;font-weight:800;margin-bottom:.8rem;color:#1a1a2e;}
+.product-desc-box p{font-size:.9rem;color:#555;line-height:1.75;}
+.specs-table{width:100%;border-collapse:collapse;margin-top:.8rem;}
+.specs-table tr{border-bottom:1px solid #f5f5f5;}
+.specs-table td{padding:.5rem 0;font-size:.88rem;}
+.specs-table td:first-child{color:#aaa;width:40%;}
+.specs-table td:last-child{color:#333;font-weight:600;}
+
+/* SIDEBAR */
+.product-sidebar{}
+.price-box{background:#fff;border-radius:20px;border:2px solid #ffe0c8;padding:1.8rem;margin-bottom:1.2rem;}
+.price-main{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;color:#ff6b2b;}
+.price-orig{text-decoration:line-through;color:#aaa;font-size:1rem;margin-left:.5rem;}
+.price-save{display:inline-block;background:#e8f5e9;color:#2e7d32;font-size:.78rem;font-weight:700;padding:.2rem .6rem;border-radius:100px;margin-top:.3rem;}
+.price-btns{display:flex;flex-direction:column;gap:.7rem;margin-top:1.4rem;}
+.btn-mpesa{background:linear-gradient(135deg,#4caf50,#43a047);color:#fff;border:none;border-radius:12px;padding:.9rem;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;transition:opacity .2s;width:100%;}
+.btn-mpesa:hover{opacity:.88;}
+.btn-visa{background:linear-gradient(135deg,#1565c0,#1976d2);color:#fff;border:none;border-radius:12px;padding:.9rem;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;transition:opacity .2s;width:100%;}
+.btn-visa:hover{opacity:.88;}
+.btn-offer{background:#fff3e8;color:#ff6b2b;border:2px solid #ffd4b8;border-radius:12px;padding:.8rem;font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;transition:all .2s;width:100%;}
+.btn-offer:hover{background:#ffe8d4;}
+.delivery-box{background:#fff;border-radius:16px;border:1px solid #f0f0f0;padding:1.4rem;margin-bottom:1.2rem;}
+.delivery-box h4{font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:1rem;}
+.delivery-row{display:flex;align-items:flex-start;gap:.75rem;margin-bottom:.8rem;}
+.delivery-row .ico{font-size:1.2rem;flex-shrink:0;margin-top:.1rem;}
+.delivery-row div{font-size:.85rem;}
+.delivery-row .lbl{font-weight:700;color:#333;}
+.delivery-row .sub{color:#aaa;font-size:.8rem;}
+.seller-box{background:#fff;border-radius:16px;border:1px solid #f0f0f0;padding:1.4rem;}
+.seller-box h4{font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:1rem;}
+.seller-profile{display:flex;align-items:center;gap:.9rem;margin-bottom:1rem;}
+.seller-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#ff6b2b,#ff8c00);display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff;font-weight:800;flex-shrink:0;}
+.seller-name{font-weight:800;font-size:.95rem;color:#1a1a2e;}
+.seller-meta{font-size:.78rem;color:#aaa;margin-top:.1rem;}
+.seller-stats{display:flex;gap:1.2rem;padding:.8rem 0;border-top:1px solid #f5f5f5;border-bottom:1px solid #f5f5f5;margin-bottom:.8rem;}
+.s-stat .num{font-weight:800;color:#1a1a2e;font-size:.95rem;}
+.s-stat .lbl{font-size:.72rem;color:#aaa;}
+.stars{color:#f59e0b;}
+
+/* BARGAIN section */
+.bargain-history{margin-top:1rem;max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:.5rem;}
+.bargain-msg{padding:.6rem .9rem;border-radius:10px;font-size:.84rem;max-width:85%;}
+.bargain-msg.buyer{background:#fff3e8;color:#333;border-bottom-left-radius:3px;align-self:flex-start;}
+.bargain-msg.seller{background:#e8f5e9;color:#333;border-bottom-right-radius:3px;align-self:flex-end;}
+.bargain-msg .label{font-size:.68rem;font-weight:700;color:#aaa;margin-bottom:.2rem;}
+
+/* MODAL */
+.modal-header{margin-bottom:1.5rem;}
+.modal-header h3{font-family:'Playfair Display',serif;font-size:1.4rem;color:#1a1a2e;}
+.modal-header p{font-size:.85rem;color:#888;margin-top:.3rem;}
+.payment-methods{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1.5rem;}
+.pay-method{border:2px solid #e8e8e8;border-radius:12px;padding:1rem;text-align:center;cursor:pointer;transition:all .2s;}
+.pay-method:hover,.pay-method.selected{border-color:#ff6b2b;background:#fff8f0;}
+.pay-method .icon{font-size:1.8rem;margin-bottom:.3rem;}
+.pay-method .name{font-weight:700;font-size:.85rem;color:#333;}
+.order-summary{background:#fafafa;border-radius:10px;padding:1rem;margin-bottom:1.2rem;font-size:.88rem;}
+.order-row{display:flex;justify-content:space-between;margin-bottom:.4rem;color:#555;}
+.order-row.total{border-top:1px solid #e8e8e8;padding-top:.5rem;margin-top:.3rem;font-weight:800;color:#1a1a2e;font-size:.95rem;}
+.order-row.commission{color:#aaa;font-size:.8rem;}
+
+@media(max-width:900px){.product-layout{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Omni<span>Market</span></a>
+    <div class="nav-search-bar"><input type="text" placeholder="Search..."/><button>🔍</button></div>
+    <div class="nav-actions">
+      <a href="listings.html" class="nav-link">Browse</a>
+      <a href="seller.html" class="nav-link">Sell</a>
+      <a href="auth.html" class="btn-nav-outline">Login</a>
+      <a href="auth.html" class="btn-nav-fill">Sign Up</a>
+      <a href="#" class="cart-btn">🛒<span class="cart-count">0</span></a>
+    </div>
+  </div>
+</nav>
+
+<div id="breadcrumb" style="max-width:1100px;margin:1rem auto;padding:0 2rem;font-size:.82rem;color:#aaa;">
+  <a href="index.html" style="color:#ff6b2b;">Home</a> › <a href="listings.html" style="color:#ff6b2b;">Listings</a> › <span id="breadTitle">Product</span>
+</div>
+
+<div class="product-layout" id="productLayout">
+  <div style="text-align:center;padding:4rem;color:#aaa;">Loading...</div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal" style="max-width:520px;">
+    <button class="modal-close" onclick="closeModal('checkoutModal')">✕</button>
+    <div class="modal-header">
+      <h3>Complete Your Purchase</h3>
+      <p>Choose your preferred payment method</p>
+    </div>
+    <div class="payment-methods">
+      <div class="pay-method selected" id="pm-mpesa" onclick="selectPayment('mpesa')">
+        <div class="icon">📱</div><div class="name">M-Pesa</div>
+      </div>
+      <div class="pay-method" id="pm-visa" onclick="selectPayment('visa')">
+        <div class="icon">💳</div><div class="name">Visa / Card</div>
+      </div>
+    </div>
+    <div id="paymentForm">
+      <div class="form-group"><label>M-Pesa Phone Number</label><input type="tel" id="mpesaPhone" placeholder="e.g. 0712 345 678"/></div>
+    </div>
+    <div class="order-summary" id="orderSummary"></div>
+    <button class="btn-warm" style="width:100%;font-size:1rem;" onclick="processPayment()">Pay Now →</button>
+    <p style="text-align:center;font-size:.75rem;color:#aaa;margin-top:.8rem;">🔒 Secured by OmniMarket. 15% platform commission applies.</p>
+  </div>
+</div>
+
+<!-- BARGAIN MODAL -->
+<div class="modal-overlay" id="bargainModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('bargainModal')">✕</button>
+    <h3 style="font-family:'Playfair Display',serif;margin-bottom:.4rem;">Make an Offer</h3>
+    <p style="font-size:.85rem;color:#888;margin-bottom:1.2rem;">Negotiate with the seller. Sellers typically respond within 1 hour.</p>
+    <div class="bargain-history" id="bargainHistory"></div>
+    <div style="margin-top:1rem;">
+      <div class="form-group"><label>Your Offer (KES)</label><input type="number" id="offerAmount" placeholder="Enter your offer"/></div>
+      <div class="form-group"><label>Message (optional)</label><textarea id="offerMsg" placeholder="E.g. Is the price negotiable? I can pick up today."></textarea></div>
+      <button class="btn-warm" style="width:100%;" onclick="sendOffer()">Send Offer</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:3.5rem;margin-bottom:1rem;">🎉</div>
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:.5rem;">Order Confirmed!</h3>
+    <p style="color:#666;margin-bottom:1.5rem;">Your payment is being processed. The seller has been notified.</p>
+    <div id="orderRef" style="background:#f5f5f5;border-radius:10px;padding:.8rem;font-family:'Courier New',monospace;font-size:.9rem;font-weight:700;color:#333;margin-bottom:1.5rem;"></div>
+    <a href="index.html" class="btn-warm">Continue Shopping</a>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+let currentProduct=null;
+let bargainOffers=[];
+let selectedPayment='mpesa';
+
+function selectPayment(type){
+  selectedPayment=type;
+  document.getElementById('pm-mpesa').classList.toggle('selected',type==='mpesa');
+  document.getElementById('pm-visa').classList.toggle('selected',type==='visa');
+  document.getElementById('paymentForm').innerHTML=type==='mpesa'
+    ?`<div class="form-group"><label>M-Pesa Phone Number</label><input type="tel" id="mpesaPhone" placeholder="e.g. 0712 345 678"/></div>`
+    :`<div class="form-group"><label>Card Number</label><input type="text" id="cardNum" placeholder="1234 5678 9012 3456"/></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;">
+        <div class="form-group"><label>Expiry</label><input type="text" placeholder="MM/YY"/></div>
+        <div class="form-group"><label>CVV</label><input type="text" placeholder="123"/></div>
+      </div>`;
+}
+
+function openCheckout(){
+  if(!currentProduct)return;
+  const commission=Math.round(currentProduct.price*0.15);
+  const sellerReceives=currentProduct.price-commission;
+  document.getElementById('orderSummary').innerHTML=`
+    <div class="order-row"><span>Item price</span><span>${fmt(currentProduct.price)}</span></div>
+    <div class="order-row"><span>Shipping estimate</span><span>KES 250–500</span></div>
+    <div class="order-row commission"><span>Platform commission (15%)</span><span>-${fmt(commission)}</span></div>
+    <div class="order-row total"><span>Total</span><span>${fmt(currentProduct.price+300)}</span></div>`;
+  openModal('checkoutModal');
+}
+
+function processPayment(){
+  closeModal('checkoutModal');
+  const ref='OMK-'+Date.now().toString().slice(-8).toUpperCase();
+  document.getElementById('orderRef').textContent='Order Ref: '+ref;
+  openModal('successModal');
+}
+
+function sendOffer(){
+  const amt=document.getElementById('offerAmount').value;
+  const msg=document.getElementById('offerMsg').value;
+  if(!amt){showToast('Please enter an offer amount','error');return;}
+  bargainOffers.push({type:'buyer',text:`Offer: ${fmt(Number(amt))}${msg?' — "'+msg+'"':''}`,time:new Date()});
+  renderBargain();
+  document.getElementById('offerAmount').value='';
+  document.getElementById('offerMsg').value='';
+  showToast('Offer sent! Waiting for seller response...','success');
+  setTimeout(()=>{
+    const counterPct=Math.random()>.5;
+    if(counterPct){
+      const counter=Math.round(Number(amt)*1.08);
+      bargainOffers.push({type:'seller',text:`Counter-offer: ${fmt(counter)} — "Best I can do. Item is in great condition."`,time:new Date()});
+    } else {
+      bargainOffers.push({type:'seller',text:`Offer accepted! ${fmt(Number(amt))} — "Deal! When can you pay?"`,time:new Date()});
+    }
+    renderBargain();
+  },2000);
+}
+
+function renderBargain(){
+  const hist=document.getElementById('bargainHistory');
+  hist.innerHTML=bargainOffers.map(o=>`
+    <div class="bargain-msg ${o.type}">
+      <div class="label">${o.type==='buyer'?'You':'Seller'}</div>
+      ${o.text}
+    </div>`).join('');
+  hist.scrollTop=hist.scrollHeight;
+}
+
+function renderProduct(p){
+  currentProduct=p;
+  document.title=p.name+' — OmniMarket';
+  document.getElementById('breadTitle').textContent=p.name;
+  const savings=p.originalPrice?p.originalPrice-p.price:0;
+  const savePct=p.originalPrice?Math.round(savings/p.originalPrice*100):0;
+  document.getElementById('bargainHistory').innerHTML='';
+  bargainOffers=[{type:'seller',text:`Hello! The listed price is ${fmt(p.price)}. Feel free to make an offer!`,time:new Date()}];
+
+  document.getElementById('productLayout').innerHTML=`
+    <div>
+      <div class="product-gallery">
+        <div class="main-image">${p.icon}</div>
+        <div class="thumb-row">
+          <div class="thumb active">${p.icon}</div>
+          <div class="thumb">🖼️</div>
+          <div class="thumb">📸</div>
+        </div>
+      </div>
+      <div class="product-desc-box">
+        <h3>About this listing</h3>
+        <p>${p.desc}</p>
+        <table class="specs-table" style="margin-top:1rem;">
+          <tr><td>Category</td><td>${p.cat}</td></tr>
+          <tr><td>Location</td><td>${p.location}</td></tr>
+          <tr><td>Seller</td><td>${p.seller} ${p.verified?'✅':''}</td></tr>
+          <tr><td>Condition</td><td>Used — Good</td></tr>
+          <tr><td>Listing ID</td><td>OMK-${p.id.toString().padStart(5,'0')}</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="product-sidebar">
+      <div class="price-box">
+        <div style="display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;">
+          <div class="price-main">${fmt(p.price)}</div>
+          ${p.originalPrice?`<div class="price-orig">${fmt(p.originalPrice)}</div>`:''}
+        </div>
+        ${savings?`<div class="price-save">You save ${fmt(savings)} (${savePct}% off)</div>`:''}
+        <div style="margin-top:1rem;display:flex;gap:.5rem;align-items:center;font-size:.82rem;color:#aaa;">
+          ${p.badge?`<span style="background:#fff3e8;color:#ff6b2b;border-radius:100px;padding:.2rem .6rem;font-weight:700;font-size:.72rem;">${p.badge}</span>`:''}
+          ${p.verified?`<span style="background:#e8f5e9;color:#2e7d32;border-radius:100px;padding:.2rem .6rem;font-weight:700;font-size:.72rem;">✅ Verified Seller</span>`:''}
+        </div>
+        <div class="price-btns">
+          <button class="btn-mpesa" onclick="openCheckout()">📱 Pay with M-Pesa</button>
+          <button class="btn-visa" onclick="openCheckout()">💳 Pay with Visa / Card</button>
+          <button class="btn-offer" onclick="openModal('bargainModal');renderBargain()">🤝 Make an Offer</button>
+          <button onclick="addToCart(${p.id})" class="btn-outline" style="width:100%;">❤️ Save to Wishlist</button>
+        </div>
+      </div>
+      <div class="delivery-box">
+        <h4>Delivery & Shipping</h4>
+        <div class="delivery-row"><span class="ico">🚚</span><div><div class="lbl">Nationwide Delivery</div><div class="sub">Estimated KES 250–500 depending on location</div></div></div>
+        <div class="delivery-row"><span class="ico">📍</span><div><div class="lbl">Pickup Available</div><div class="sub">${p.location} — contact seller to arrange</div></div></div>
+        <div class="delivery-row"><span class="ico">🔒</span><div><div class="lbl">Buyer Protection</div><div class="sub">Payment secured until you confirm receipt</div></div></div>
+      </div>
+      <div class="seller-box">
+        <h4>About the Seller</h4>
+        <div class="seller-profile">
+          <div class="seller-avatar">${p.seller.charAt(0)}</div>
+          <div>
+            <div class="seller-name">${p.seller} ${p.verified?'✅':''}</div>
+            <div class="seller-meta">Member since Jan 2024</div>
+          </div>
+        </div>
+        <div class="seller-stats">
+          <div class="s-stat"><div class="num">${p.reviews}</div><div class="lbl">Reviews</div></div>
+          <div class="s-stat"><div class="num">${p.rating}</div><div class="lbl">Rating</div></div>
+          <div class="s-stat"><div class="num">98%</div><div class="lbl">Response</div></div>
+        </div>
+        <div class="stars">${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5-Math.round(p.rating))} <span style="color:#aaa;font-size:.82rem;">(${p.reviews} reviews)</span></div>
+        <a href="auth.html" class="btn-outline" style="display:block;text-align:center;margin-top:1rem;font-size:.85rem;padding:.6rem 1rem;">💬 Message Seller</a>
+      </div>
+    </div>`;
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const id=Number(new URLSearchParams(window.location.search).get('id'))||1;
+  const p=PRODUCTS.find(x=>x.id===id)||PRODUCTS[0];
+  renderProduct(p);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin Panel — OmniMarket</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="shared.css"/>
+<style>
+.admin-layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 62px);}
+.admin-sidebar{background:#0f172a;padding:1.5rem 0;}
+.admin-logo{padding:0 1.5rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:1rem;}
+.admin-logo .title{font-family:'Playfair Display',serif;font-size:1rem;color:#fff;font-weight:700;}
+.admin-logo .sub{font-size:.72rem;color:rgba(255,255,255,.35);margin-top:.1rem;}
+.admin-nav-item{display:flex;align-items:center;gap:.7rem;padding:.65rem 1.5rem;color:rgba(255,255,255,.55);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;border-left:3px solid transparent;}
+.admin-nav-item:hover,.admin-nav-item.active{color:#fff;background:rgba(255,255,255,.07);border-left-color:#ff6b2b;}
+.admin-nav-item .ico{font-size:.95rem;width:18px;text-align:center;}
+.admin-nav-section{padding:.6rem 1.5rem .3rem;font-size:.67rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.25);font-weight:700;}
+.admin-main{background:#f0f2f5;padding:2rem;overflow:auto;}
+.admin-tab{display:none;}.admin-tab.active{display:block;}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;}
+.admin-header h1{font-family:'Playfair Display',serif;font-size:1.6rem;color:#1a1a2e;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+.stat-card{background:#fff;border-radius:14px;padding:1.3rem;border:1px solid #e8e8e8;}
+.stat-card .ico{font-size:1.6rem;margin-bottom:.5rem;}
+.stat-card .num{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;color:#1a1a2e;}
+.stat-card .lbl{font-size:.76rem;color:#aaa;margin-top:.15rem;}
+.stat-card .trend{font-size:.72rem;font-weight:700;color:#4caf50;margin-top:.3rem;}
+.card{background:#fff;border-radius:14px;padding:1.4rem;border:1px solid #e8e8e8;margin-bottom:1.5rem;}
+.card h3{font-size:.95rem;font-weight:800;color:#1a1a2e;margin-bottom:1.2rem;display:flex;justify-content:space-between;align-items:center;}
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:#aaa;font-weight:700;padding:.5rem .7rem;border-bottom:2px solid #f0f0f0;}
+.data-table td{padding:.7rem .7rem;font-size:.85rem;border-bottom:1px solid #f8f8f8;vertical-align:middle;color:#333;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:#fafafa;}
+.status-badge{display:inline-block;padding:.22rem .6rem;border-radius:100px;font-size:.7rem;font-weight:700;}
+.s-active{background:#e8f5e9;color:#2e7d32;}
+.s-pending{background:#fff8e1;color:#f57f17;}
+.s-suspended{background:#fce4ec;color:#c62828;}
+.s-boosted{background:#fff3e8;color:#ff6b2b;}
+.action-btns{display:flex;gap:.3rem;}
+.action-btn{border:none;border-radius:5px;padding:.25rem .6rem;font-family:'Nunito',sans-serif;font-size:.72rem;font-weight:700;cursor:pointer;}
+.ab-verify{background:#e8f5e9;color:#2e7d32;}
+.ab-suspend{background:#fce4ec;color:#c62828;}
+.ab-view{background:#e3f2fd;color:#1565c0;}
+.ab-remove{background:#fce4ec;color:#c62828;}
+.ab-approve{background:#e8f5e9;color:#2e7d32;}
+/* ANALYTICS */
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.chart-box{background:#fff;border-radius:14px;padding:1.4rem;border:1px solid #e8e8e8;}
+.chart-box h4{font-size:.88rem;font-weight:800;color:#1a1a2e;margin-bottom:1.2rem;}
+.bar-chart{display:flex;gap:.4rem;align-items:flex-end;height:120px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3rem;}
+.bar{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#ff6b2b,#ff8c00);transition:height .4s;}
+.bar-label{font-size:.65rem;color:#aaa;font-weight:600;}
+.pie-legend{display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem;}
+.pie-row{display:flex;align-items:center;justify-content:space-between;font-size:.82rem;}
+.pie-dot{width:10px;height:10px;border-radius:50%;margin-right:.5rem;display:inline-block;}
+.commission-settings{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.setting-item{background:#fafafa;border-radius:10px;padding:1rem;border:1px solid #f0f0f0;}
+.setting-item label{display:block;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#aaa;margin-bottom:.5rem;}
+.setting-item input{border:2px solid #e8e8e8;border-radius:8px;padding:.45rem .75rem;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;color:#333;width:100%;outline:none;}
+.setting-item input:focus{border-color:#ff8c00;}
+@media(max-width:900px){.admin-layout{grid-template-columns:1fr;}.admin-sidebar{display:none;}.stats-row{grid-template-columns:1fr 1fr;}.analytics-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Omni<span>Market</span></a>
+    <div style="background:#fce4ec;color:#c62828;font-size:.78rem;font-weight:800;padding:.3rem .8rem;border-radius:100px;">🔒 Admin Panel</div>
+    <div style="flex:1;"></div>
+    <div class="nav-actions">
+      <a href="index.html" class="nav-link">← Marketplace</a>
+      <a href="auth.html" class="btn-nav-outline">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-logo"><div class="title">OmniMarket Admin</div><div class="sub">Platform Control Panel</div></div>
+    <div class="admin-nav-section">Overview</div>
+    <div class="admin-nav-item active" onclick="showAdminTab('dashboard')"><span class="ico">📊</span> Dashboard</div>
+    <div class="admin-nav-item" onclick="showAdminTab('analytics')"><span class="ico">📈</span> Analytics</div>
+    <div class="admin-nav-section">Management</div>
+    <div class="admin-nav-item" onclick="showAdminTab('users')"><span class="ico">👥</span> Users</div>
+    <div class="admin-nav-item" onclick="showAdminTab('sellers')"><span class="ico">🏪</span> Sellers</div>
+    <div class="admin-nav-item" onclick="showAdminTab('listings')"><span class="ico">📦</span> Listings</div>
+    <div class="admin-nav-item" onclick="showAdminTab('orders')"><span class="ico">🛒</span> Orders</div>
+    <div class="admin-nav-section">Finance</div>
+    <div class="admin-nav-item" onclick="showAdminTab('commissions')"><span class="ico">💰</span> Commissions</div>
+    <div class="admin-nav-item" onclick="showAdminTab('settings')"><span class="ico">⚙️</span> Settings</div>
+  </aside>
+
+  <main class="admin-main">
+
+    <!-- DASHBOARD -->
+    <div class="admin-tab active" id="atab-dashboard">
+      <div class="admin-header"><h1>Platform Overview</h1><span style="font-size:.82rem;color:#aaa;">Last updated: just now</span></div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="ico">👥</div><div class="num">18,420</div><div class="lbl">Total Users</div><div class="trend">↑ 340 this week</div></div>
+        <div class="stat-card"><div class="ico">🏪</div><div class="num">2,840</div><div class="lbl">Active Sellers</div><div class="trend">↑ 48 pending verification</div></div>
+        <div class="stat-card"><div class="ico">📦</div><div class="num">14,720</div><div class="lbl">Live Listings</div><div class="trend">↑ 210 this week</div></div>
+        <div class="stat-card"><div class="ico">💰</div><div class="num">KES 842K</div><div class="lbl">Commission (Month)</div><div class="trend">↑ 22% vs last month</div></div>
+      </div>
+      <div class="card">
+        <h3>Pending Seller Verifications <span style="background:#fff3e8;color:#ff6b2b;font-size:.75rem;padding:.2rem .6rem;border-radius:100px;font-weight:700;">48 pending</span></h3>
+        <table class="data-table">
+          <thead><tr><th>Seller</th><th>Type</th><th>Location</th><th>Submitted</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Grace Wanjiku</strong><br/><span style="font-size:.75rem;color:#aaa;">grace@mail.com</span></td><td>Individual</td><td>Kilimani</td><td>2h ago</td><td><div class="action-btns"><button class="action-btn ab-verify" onclick="showToast('Seller verified ✓','success')">Verify</button><button class="action-btn ab-suspend" onclick="showToast('Seller rejected','error')">Reject</button></div></td></tr>
+            <tr><td><strong>Masoko Deals Ltd</strong><br/><span style="font-size:.75rem;color:#aaa;">info@masoko.co.ke</span></td><td>Business</td><td>Westlands</td><td>5h ago</td><td><div class="action-btns"><button class="action-btn ab-verify" onclick="showToast('Seller verified ✓','success')">Verify</button><button class="action-btn ab-suspend" onclick="showToast('Seller rejected','error')">Reject</button></div></td></tr>
+            <tr><td><strong>Peter Kamau</strong><br/><span style="font-size:.75rem;color:#aaa;">peterk@mail.com</span></td><td>Individual</td><td>Thika</td><td>Yesterday</td><td><div class="action-btns"><button class="action-btn ab-verify" onclick="showToast('Seller verified ✓','success')">Verify</button><button class="action-btn ab-suspend" onclick="showToast('Seller rejected','error')">Reject</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Flagged Listings <span style="background:#fce4ec;color:#c62828;font-size:.75rem;padding:.2rem .6rem;border-radius:100px;font-weight:700;">7 flagged</span></h3>
+        <table class="data-table">
+          <thead><tr><th>Listing</th><th>Seller</th><th>Reason</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>📱 iPhone XS Max</td><td>Unknown Seller</td><td style="color:#c62828;font-size:.8rem;">Suspected counterfeit</td><td><div class="action-btns"><button class="action-btn ab-view">Review</button><button class="action-btn ab-remove" onclick="showToast('Listing removed','error')">Remove</button></div></td></tr>
+            <tr><td>👟 Nike Shoes Bulk</td><td>BulkDeals</td><td style="color:#f57f17;font-size:.8rem;">Missing photos</td><td><div class="action-btns"><button class="action-btn ab-view">Review</button><button class="action-btn ab-approve" onclick="showToast('Listing approved ✓','success')">Approve</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="admin-tab" id="atab-analytics">
+      <div class="admin-header"><h1>Platform Analytics</h1></div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="ico">💳</div><div class="num">KES 5.6M</div><div class="lbl">Total GMV (Month)</div></div>
+        <div class="stat-card"><div class="ico">📊</div><div class="num">KES 842K</div><div class="lbl">Commission Revenue</div></div>
+        <div class="stat-card"><div class="ico">🛒</div><div class="num">4,280</div><div class="lbl">Orders Completed</div></div>
+        <div class="stat-card"><div class="ico">⭐</div><div class="num">4.7</div><div class="lbl">Avg. Seller Rating</div></div>
+      </div>
+      <div class="analytics-grid">
+        <div class="chart-box">
+          <h4>Monthly Revenue (KES '000)</h4>
+          <div class="bar-chart" id="barChart"></div>
+        </div>
+        <div class="chart-box">
+          <h4>Sales by Category</h4>
+          <div class="pie-legend">
+            <div class="pie-row"><span><span class="pie-dot" style="background:#ff6b2b;"></span>Electronics</span><span><strong>38%</strong></span></div>
+            <div class="pie-row"><span><span class="pie-dot" style="background:#ff8c00;"></span>Vehicles</span><span><strong>24%</strong></span></div>
+            <div class="pie-row"><span><span class="pie-dot" style="background:#ffd166;"></span>Property</span><span><strong>16%</strong></span></div>
+            <div class="pie-row"><span><span class="pie-dot" style="background:#06d6a0;"></span>Fashion</span><span><strong>12%</strong></span></div>
+            <div class="pie-row"><span><span class="pie-dot" style="background:#118ab2;"></span>Other</span><span><strong>10%</strong></span></div>
+          </div>
+        </div>
+        <div class="chart-box">
+          <h4>Payment Methods</h4>
+          <div class="pie-legend">
+            <div class="pie-row"><span><span class="pie-dot" style="background:#4caf50;"></span>M-Pesa</span><span><strong>68%</strong> of transactions</span></div>
+            <div class="pie-row"><span><span class="pie-dot" style="background:#1565c0;"></span>Visa / Card</span><span><strong>32%</strong> of transactions</span></div>
+          </div>
+          <div style="margin-top:1rem;font-size:.82rem;color:#aaa;">M-Pesa dominates due to local preference. Card payments growing among premium buyers.</div>
+        </div>
+        <div class="chart-box">
+          <h4>User Growth</h4>
+          <div class="pie-legend">
+            <div class="pie-row"><span>New registrations (this week)</span><span><strong style="color:#4caf50;">+340</strong></span></div>
+            <div class="pie-row"><span>Active buyers</span><span><strong>12,840</strong></span></div>
+            <div class="pie-row"><span>Active sellers</span><span><strong>2,840</strong></span></div>
+            <div class="pie-row"><span>Verified sellers</span><span><strong>1,920 (68%)</strong></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="admin-tab" id="atab-users">
+      <div class="admin-header"><h1>User Management</h1><button class="btn-warm" style="font-size:.85rem;padding:.5rem 1.2rem;">Export CSV</button></div>
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>User</th><th>Type</th><th>Joined</th><th>Orders</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Jane Mwangi</strong><br/><span style="font-size:.73rem;color:#aaa;">jane@mail.com</span></td><td>Buyer</td><td>Jan 2026</td><td>12</td><td><span class="status-badge s-active">Active</span></td><td><div class="action-btns"><button class="action-btn ab-view">View</button><button class="action-btn ab-suspend" onclick="showToast('User suspended','error')">Suspend</button></div></td></tr>
+            <tr><td><strong>TechHub Kenya</strong><br/><span style="font-size:.73rem;color:#aaa;">info@techhub.co.ke</span></td><td>Seller ✅</td><td>Feb 2025</td><td>34</td><td><span class="status-badge s-active">Active</span></td><td><div class="action-btns"><button class="action-btn ab-view">View</button><button class="action-btn ab-suspend" onclick="showToast('User suspended','error')">Suspend</button></div></td></tr>
+            <tr><td><strong>Unknown Reseller</strong><br/><span style="font-size:.73rem;color:#aaa;">spam@mail.com</span></td><td>Seller</td><td>Mar 2026</td><td>0</td><td><span class="status-badge s-suspended">Suspended</span></td><td><div class="action-btns"><button class="action-btn ab-verify" onclick="showToast('User reinstated','success')">Reinstate</button><button class="action-btn ab-remove" onclick="showToast('User deleted','error')">Delete</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SELLERS -->
+    <div class="admin-tab" id="atab-sellers">
+      <div class="admin-header"><h1>Seller Verification</h1></div>
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>Seller</th><th>Type</th><th>ID / Reg No.</th><th>Location</th><th>Listings</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><strong>TechHub Kenya</strong></td><td>Individual</td><td>12345678</td><td>Westlands</td><td>12</td><td><span class="status-badge s-active">Verified ✅</span></td><td><button class="action-btn ab-view">View</button></td></tr>
+            <tr><td><strong>VIP Motors</strong></td><td>Business</td><td>BN/2019/0421</td><td>Lavington</td><td>8</td><td><span class="status-badge s-active">Verified ✅</span></td><td><button class="action-btn ab-view">View</button></td></tr>
+            <tr><td><strong>Grace Wanjiku</strong></td><td>Individual</td><td>87654321</td><td>Kilimani</td><td>0</td><td><span class="status-badge s-pending">Pending</span></td><td><div class="action-btns"><button class="action-btn ab-verify" onclick="showToast('Seller verified ✓','success')">Verify</button><button class="action-btn ab-suspend" onclick="showToast('Rejected','error')">Reject</button></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LISTINGS -->
+    <div class="admin-tab" id="atab-listings">
+      <div class="admin-header"><h1>Listing Moderation</h1></div>
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>Listing</th><th>Seller</th><th>Price</th><th>Category</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="adminListingsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="admin-tab" id="atab-orders">
+      <div class="admin-header"><h1>Order Management</h1></div>
+      <div class="card">
+        <table class="data-table">
+          <thead><tr><th>Order #</th><th>Item</th><th>Buyer</th><th>Seller</th><th>Amount</th><th>Payment</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>#OMK-00412</td><td>📱 iPhone 13 Pro</td><td>***john</td><td>TechHub</td><td>KES 92,000</td><td>M-Pesa</td><td><span class="status-badge s-active">Completed</span></td></tr>
+            <tr><td>#OMK-00389</td><td>💻 HP EliteBook</td><td>***grace</td><td>OfficeGear</td><td>KES 75,000</td><td>Visa</td><td><span class="status-badge s-pending">In Transit</span></td></tr>
+            <tr><td>#OMK-00371</td><td>📷 Canon EOS R50</td><td>***peter</td><td>CameraWorld</td><td>KES 89,000</td><td>M-Pesa</td><td><span class="status-badge s-active">Completed</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- COMMISSIONS -->
+    <div class="admin-tab" id="atab-commissions">
+      <div class="admin-header"><h1>Commission Tracking</h1></div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="ico">📊</div><div class="num">15%</div><div class="lbl">Current Commission Rate</div></div>
+        <div class="stat-card"><div class="ico">💰</div><div class="num">KES 842K</div><div class="lbl">Collected This Month</div></div>
+        <div class="stat-card"><div class="ico">💳</div><div class="num">KES 4.8M</div><div class="lbl">Paid Out to Sellers</div></div>
+        <div class="stat-card"><div class="ico">🏦</div><div class="num">KES 68K</div><div class="lbl">Pending Payouts</div></div>
+      </div>
+      <div class="card">
+        <h3>Commission Transactions</h3>
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Order</th><th>Sale</th><th>Commission (15%)</th><th>Seller Received</th></tr></thead>
+          <tbody>
+            <tr><td>14 Mar</td><td>#OMK-00412</td><td>KES 92,000</td><td style="color:#ff6b2b;font-weight:700;">KES 13,800</td><td>KES 78,200</td></tr>
+            <tr><td>12 Mar</td><td>#OMK-00389</td><td>KES 75,000</td><td style="color:#ff6b2b;font-weight:700;">KES 11,250</td><td>KES 63,750</td></tr>
+            <tr><td>10 Mar</td><td>#OMK-00371</td><td>KES 89,000</td><td style="color:#ff6b2b;font-weight:700;">KES 13,350</td><td>KES 75,650</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="admin-tab" id="atab-settings">
+      <div class="admin-header"><h1>Platform Settings</h1></div>
+      <div class="card">
+        <h3>Commission Configuration</h3>
+        <div class="commission-settings">
+          <div class="setting-item"><label>Default Commission Rate (%)</label><input type="number" value="15"/></div>
+          <div class="setting-item"><label>Min. Transaction (KES)</label><input type="number" value="500"/></div>
+          <div class="setting-item"><label>Boost Starter Price (KES)</label><input type="number" value="500"/></div>
+          <div class="setting-item"><label>Boost Pro Price (KES)</label><input type="number" value="1200"/></div>
+          <div class="setting-item"><label>Premium Seller / Month (KES)</label><input type="number" value="3500"/></div>
+          <div class="setting-item"><label>Free Listing Period (days)</label><input type="number" value="30"/></div>
+        </div>
+        <button class="btn-warm" style="margin-top:1.2rem;" onclick="showToast('Settings saved ✓','success')">Save Settings</button>
+      </div>
+      <div class="card">
+        <h3>Payment Gateway Status</h3>
+        <div style="display:flex;flex-direction:column;gap:.7rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:.7rem 1rem;background:#e8f5e9;border-radius:8px;"><span style="font-weight:700;color:#2e7d32;">📱 M-Pesa Production API</span><span class="status-badge s-active">Connected ✓</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:.7rem 1rem;background:#e3f2fd;border-radius:8px;"><span style="font-weight:700;color:#1565c0;">💳 Visa Payment Gateway</span><span class="status-badge s-active">Connected ✓</span></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="shared.js"></script>
+<script>
+function showAdminTab(id){
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.admin-nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('atab-'+id).classList.add('active');
+  if(event&&event.currentTarget)event.currentTarget.classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  // bar chart
+  const months=['Oct','Nov','Dec','Jan','Feb','Mar'];
+  const vals=[320,480,620,540,710,842];
+  const max=Math.max(...vals);
+  document.getElementById('barChart').innerHTML=months.map((m,i)=>`
+    <div class="bar-col">
+      <div class="bar" style="height:${vals[i]/max*100}%;background:${i===5?'linear-gradient(180deg,#ff6b2b,#ff8c00)':'#ffe0c8'};"></div>
+      <div class="bar-label">${m}</div>
+    </div>`).join('');
+
+  // listings table
+  const tbody=document.getElementById('adminListingsBody');
+  PRODUCTS.forEach(p=>{
+    tbody.innerHTML+=`<tr>
+      <td>${p.icon} <strong>${p.name}</strong></td>
+      <td>${p.seller} ${p.verified?'✅':''}</td>
+      <td>${fmt(p.price)}</td>
+      <td>${p.cat}</td>
+      <td><span class="status-badge ${p.badge==='Boosted'?'s-boosted':'s-active'}">${p.badge||'Active'}</span></td>
+      <td><div class="action-btns">
+        <button class="action-btn ab-view">View</button>
+        <button class="action-btn ab-remove" onclick="showToast('Listing removed','error')">Remove</button>
+      </div></td>
+    </tr>`;
+  });
+});
+</script>
+</body>
+</html>

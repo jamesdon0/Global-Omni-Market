@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>OmniMarket — Buy & Sell Anything in Kenya</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="shared.css"/>
+<style>
+.hero{background:linear-gradient(135deg,#ff6b2b 0%,#ff8c00 45%,#ffb347 100%);padding:0;overflow:hidden;position:relative;}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");}
+.hero-inner{max-width:1200px;margin:0 auto;padding:5rem 2rem 4rem;display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center;}
+.hero-text h1{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,4.5vw,3.6rem);color:#fff;line-height:1.15;margin-bottom:1rem;}
+.hero-text h1 em{font-style:normal;color:#fff3cd;display:block;}
+.hero-text p{color:rgba(255,255,255,.88);font-size:1.05rem;margin-bottom:2rem;line-height:1.75;}
+.hero-search{background:#fff;border-radius:14px;padding:.5rem;display:flex;gap:.5rem;box-shadow:0 8px 32px rgba(0,0,0,.2);}
+.hero-search select{border:none;outline:none;background:transparent;font-family:'Nunito',sans-serif;font-size:.88rem;color:#333;padding:.5rem .7rem;font-weight:700;cursor:pointer;border-right:2px solid #f0f0f0;}
+.hero-search input{flex:1;border:none;outline:none;font-family:'Nunito',sans-serif;font-size:.98rem;padding:.5rem .6rem;color:#333;}
+.hero-search button{background:linear-gradient(135deg,#ff6b2b,#ff8c00);color:#fff;border:none;border-radius:10px;padding:.75rem 1.4rem;font-family:'Nunito',sans-serif;font-weight:800;font-size:.92rem;cursor:pointer;white-space:nowrap;}
+.hero-tags{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem;}
+.hero-tag{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:100px;padding:.28rem .8rem;font-size:.8rem;font-weight:700;cursor:pointer;transition:background .2s;}
+.hero-tag:hover{background:rgba(255,255,255,.35);}
+.hero-trust{margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;}
+.trust-pill{background:rgba(255,255,255,.95);border-radius:100px;padding:.35rem .9rem;font-size:.78rem;font-weight:700;color:#333;display:flex;align-items:center;gap:.35rem;}
+.hero-cards{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
+.mini-card{background:#fff;border-radius:14px;padding:.9rem;box-shadow:0 4px 20px rgba(0,0,0,.12);transition:transform .2s;cursor:pointer;}
+.mini-card:hover{transform:translateY(-3px);}
+.mini-card-img{width:100%;height:100px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:2.3rem;margin-bottom:.5rem;}
+.mini-card h4{font-size:.78rem;font-weight:700;color:#1a1a2e;margin-bottom:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mini-card .price{font-size:.85rem;font-weight:900;color:#ff6b2b;}
+.banner-strip{background:linear-gradient(90deg,#1a1a2e,#16213e);padding:.9rem 2rem;display:flex;align-items:center;justify-content:center;gap:2.5rem;flex-wrap:wrap;}
+.banner-item{display:flex;align-items:center;gap:.5rem;color:rgba(255,255,255,.85);font-size:.83rem;font-weight:600;}
+.categories{padding:4rem 2rem;background:#fff;}
+.categories-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:1rem;margin-top:2rem;}
+.cat-card{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:1.3rem .8rem;border-radius:14px;border:2px solid #f0f0f0;background:#fff;cursor:pointer;transition:all .2s;text-decoration:none;}
+.cat-card:hover{border-color:#ff8c00;background:#fff8f0;transform:translateY(-3px);}
+.cat-icon{font-size:1.9rem;line-height:1;}
+.cat-card span{font-size:.78rem;font-weight:700;color:#444;text-align:center;}
+.cat-count{font-size:.68rem;color:#ff8c00;font-weight:600;}
+.listings-section{padding:4rem 2rem;background:#fafafa;}
+.section-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.8rem;}
+.section-header h2{font-family:'Playfair Display',serif;font-size:1.8rem;color:#1a1a2e;}
+.section-header a{color:#ff6b2b;font-weight:700;font-size:.88rem;}
+.listings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.2rem;}
+.product-card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #efefef;transition:all .25s;cursor:pointer;text-decoration:none;display:block;}
+.product-card:hover{box-shadow:0 8px 28px rgba(255,107,43,.14);transform:translateY(-4px);border-color:#ffd4b8;}
+.product-img{width:100%;height:170px;display:flex;align-items:center;justify-content:center;position:relative;font-size:3.5rem;}
+.product-badge{position:absolute;top:.6rem;left:.6rem;background:#ff6b2b;color:#fff;font-size:.62rem;font-weight:800;padding:.2rem .55rem;border-radius:100px;text-transform:uppercase;}
+.product-badge.boosted{background:#f59e0b;}
+.product-badge.new{background:#4caf50;}
+.product-info{padding:.85rem 1rem;}
+.product-info h3{font-size:.88rem;font-weight:700;color:#1a1a2e;margin-bottom:.35rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.product-meta{display:flex;justify-content:space-between;align-items:center;}
+.product-price{font-size:1.05rem;font-weight:900;color:#ff6b2b;}
+.product-location{font-size:.7rem;color:#aaa;}
+.product-actions{display:flex;gap:.4rem;padding:.65rem .85rem;border-top:1px solid #f5f5f5;}
+.btn-cart{flex:1;background:#fff3e8;color:#ff6b2b;border:none;border-radius:7px;padding:.45rem;font-family:'Nunito',sans-serif;font-weight:700;font-size:.75rem;cursor:pointer;transition:background .2s;}
+.btn-cart:hover{background:#ffe0c8;}
+.btn-buy{flex:1;background:linear-gradient(135deg,#ff6b2b,#ff8c00);color:#fff;border:none;border-radius:7px;padding:.45rem;font-family:'Nunito',sans-serif;font-weight:700;font-size:.75rem;cursor:pointer;}
+.how-it-works{padding:5rem 2rem;background:#fff;}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.8rem;margin-top:2.5rem;}
+.step{text-align:center;padding:2rem 1.4rem;border-radius:16px;background:#fff8f0;border:2px solid #ffe8d4;}
+.step-num{width:46px;height:46px;background:linear-gradient(135deg,#ff6b2b,#ff8c00);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;font-size:1.2rem;color:#fff;margin:0 auto .9rem;}
+.step h3{font-size:.95rem;font-weight:800;color:#1a1a2e;margin-bottom:.4rem;}
+.step p{font-size:.83rem;color:#666;line-height:1.65;}
+.seller-cta{padding:5rem 2rem;background:linear-gradient(135deg,#1a1a2e,#0f3460);}
+.seller-cta-inner{max-width:980px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center;}
+.seller-cta h2{font-family:'Playfair Display',serif;font-size:2.1rem;color:#fff;margin-bottom:.8rem;}
+.seller-cta p{color:rgba(255,255,255,.68);line-height:1.75;margin-bottom:1.5rem;font-size:.95rem;}
+.seller-stats{display:flex;gap:2rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.seller-stat .num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:#ff8c00;}
+.seller-stat .lbl{font-size:.75rem;color:rgba(255,255,255,.55);}
+.cta-features{display:flex;flex-direction:column;gap:.75rem;}
+.cta-feature{display:flex;align-items:center;gap:.7rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:.75rem 1.1rem;}
+.cta-feature .ico{font-size:1.1rem;}
+.cta-feature span{font-size:.86rem;color:rgba(255,255,255,.78);font-weight:600;}
+@media(max-width:768px){.hero-inner{grid-template-columns:1fr;padding:3rem 1.5rem 2rem;}.hero-cards{display:none;}.seller-cta-inner{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Omni<span>Market</span></a>
+    <div class="nav-search-bar">
+      <input type="text" placeholder="Search for products, sellers..." id="navSearch"/>
+      <button onclick="goSearch()">🔍</button>
+    </div>
+    <div class="nav-actions">
+      <a href="listings.html" class="nav-link">Browse</a>
+      <a href="seller.html" class="nav-link">Sell</a>
+      <a href="auth.html" class="btn-nav-outline">Login</a>
+      <a href="auth.html" class="btn-nav-fill">Sign Up</a>
+      <a href="#" class="cart-btn">🛒<span class="cart-count">0</span></a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <h1>Kenya's Smartest <em>Buy &amp; Sell Marketplace</em></h1>
+      <p>Find great deals on electronics, vehicles, fashion, property and more. Pay securely with M-Pesa or Visa. Bargain freely with sellers.</p>
+      <div class="hero-search">
+        <select id="herocat"><option>All Categories</option><option>Electronics</option><option>Vehicles</option><option>Property</option><option>Fashion</option><option>Appliances</option></select>
+        <input type="text" id="heroq" placeholder="What are you looking for?"/>
+        <button onclick="window.location='listings.html'">Search</button>
+      </div>
+      <div class="hero-tags">
+        <span class="hero-tag" onclick="window.location='listings.html'">📱 Phones</span>
+        <span class="hero-tag" onclick="window.location='listings.html'">🚗 Cars</span>
+        <span class="hero-tag" onclick="window.location='listings.html'">👗 Fashion</span>
+        <span class="hero-tag" onclick="window.location='listings.html'">🏠 Property</span>
+        <span class="hero-tag" onclick="window.location='listings.html'">💻 Laptops</span>
+        <span class="hero-tag" onclick="window.location='listings.html'">📺 TVs</span>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-pill">✅ Verified Sellers</div>
+        <div class="trust-pill">🔒 Secure Payments</div>
+        <div class="trust-pill">🤝 Make Offers</div>
+      </div>
+    </div>
+    <div>
+      <div class="hero-cards">
+        <div class="mini-card" onclick="window.location='product.html?id=1'"><div class="mini-card-img" style="background:#fff3e8;">📱</div><h4>iPhone 13 Pro Max</h4><div class="price">KES 92,000</div></div>
+        <div class="mini-card" onclick="window.location='product.html?id=2'"><div class="mini-card-img" style="background:#e8f8f5;">🚗</div><h4>Toyota Vitz 2018</h4><div class="price">KES 780,000</div></div>
+        <div class="mini-card" onclick="window.location='product.html?id=5'"><div class="mini-card-img" style="background:#fff8e1;">📺</div><h4>Samsung 4K TV 55"</h4><div class="price">KES 58,000</div></div>
+        <div class="mini-card" onclick="window.location='product.html?id=3'"><div class="mini-card-img" style="background:#f3e5f5;">💻</div><h4>MacBook Air M2</h4><div class="price">KES 135,000</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="banner-strip">
+  <div class="banner-item">📦 Free listing for first 30 days</div>
+  <div class="banner-item">💳 Pay via M-Pesa or Visa</div>
+  <div class="banner-item">🤝 Make an Offer — Bargain Freely</div>
+  <div class="banner-item">⭐ Verified Seller Badges</div>
+  <div class="banner-item">🚚 Nationwide Delivery Estimates</div>
+</div>
+
+<section class="categories">
+  <div class="max-w">
+    <div class="section-header"><h2>Browse Categories</h2><a href="listings.html">See all →</a></div>
+    <div class="categories-grid">
+      <a href="listings.html" class="cat-card"><div class="cat-icon">📱</div><span>Electronics</span><div class="cat-count">2,450 ads</div></a>
+      <a href="listings.html" class="cat-card"><div class="cat-icon">🚗</div><span>Vehicles</span><div class="cat-count">1,830 ads</div></a>
+      <a href="listings.html" class="cat-card"><div class="cat-icon">🏠</div><span>Property</span><div class="cat-count">980 ads</div></a>
+      <a href="listings.html" class="cat-card"><div class="cat-icon">👗</div><span>Fashion</span><div class="cat-count">3,200 ads</div></a>
+      <a href="listings.html" class="cat-card"><div class="cat-icon">🍳</div><span>Appliances</span><div class="cat-count">760 ads</div></a>
+      <a href="listings.html" class="cat-card"><div class="cat-icon">💼</div><span>Services</span><div class="cat-count">1,100 ads</div></a>
+      <a href="listings.html" class="cat-card"><div class="cat-icon">📚</div><span>Books</span><div class="cat-count">540 ads</div></a>
+      <a href="listings.html" class="cat-card"><div class="cat-icon">🎮</div><span>Gaming</span><div class="cat-count">390 ads</div></a>
+      <a href="listings.html" class="cat-card"><div class="cat-icon">🛋️</div><span>Furniture</span><div class="cat-count">670 ads</div></a>
+      <a href="listings.html" class="cat-card"><div class="cat-icon">🔧</div><span>Tools</span><div class="cat-count">420 ads</div></a>
+      <a href="listings.html" class="cat-card"><div class="cat-icon">🐾</div><span>Pets</span><div class="cat-count">210 ads</div></a>
+      <a href="listings.html" class="cat-card"><div class="cat-icon">💄</div><span>Beauty</span><div class="cat-count">890 ads</div></a>
+    </div>
+  </div>
+</section>
+
+<section class="listings-section">
+  <div class="max-w">
+    <div class="section-header"><h2>🔥 Hot Deals Today</h2><a href="listings.html">View all listings →</a></div>
+    <div class="listings-grid" id="featuredGrid"></div>
+  </div>
+</section>
+
+<section class="how-it-works">
+  <div class="max-w" style="text-align:center;">
+    <p class="section-label">Simple &amp; Secure</p>
+    <h2 class="section-title">How OmniMarket Works</h2>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>Create Account</h3><p>Sign up as Buyer, Individual Seller, or Business. Get verified for trusted transactions.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Browse or List</h3><p>Find deals across thousands of categories, or list your item in under 2 minutes for free.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Bargain &amp; Agree</h3><p>Make offers, counter-offer, and agree on a fair price with our built-in negotiation tools.</p></div>
+      <div class="step"><div class="step-num">4</div><h3>Pay Securely</h3><p>Pay via M-Pesa or Visa. Funds are protected and sellers receive payment automatically.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="seller-cta">
+  <div class="seller-cta-inner">
+    <div>
+      <h2>Start Selling Today. Reach Thousands of Buyers.</h2>
+      <p>Join thousands of Kenyan sellers earning on OmniMarket. List for free, boost your visibility, and get paid directly to M-Pesa. Only 15% commission on successful sales.</p>
+      <div class="seller-stats">
+        <div class="seller-stat"><div class="num">12K+</div><div class="lbl">Active Sellers</div></div>
+        <div class="seller-stat"><div class="num">85K+</div><div class="lbl">Monthly Buyers</div></div>
+        <div class="seller-stat"><div class="num">98%</div><div class="lbl">Satisfaction</div></div>
+      </div>
+      <a href="auth.html" class="btn-warm">Start Selling Free →</a>
+    </div>
+    <div class="cta-features">
+      <div class="cta-feature"><span class="ico">✅</span><span>Verified seller badge builds buyer trust</span></div>
+      <div class="cta-feature"><span class="ico">📈</span><span>Boost listings for premium visibility</span></div>
+      <div class="cta-feature"><span class="ico">💳</span><span>Receive payments instantly via M-Pesa</span></div>
+      <div class="cta-feature"><span class="ico">📊</span><span>Real-time sales dashboard &amp; analytics</span></div>
+      <div class="cta-feature"><span class="ico">🛡️</span><span>Only 15% commission on successful sales</span></div>
+      <div class="cta-feature"><span class="ico">🤝</span><span>Dedicated seller support team</span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand"><div class="nav-logo">Omni<span style="color:#ff8c00;">Market</span></div><p>Kenya's most trusted multi-vendor marketplace. Buy, sell, and connect securely nationwide.</p></div>
+    <div class="footer-col"><h4>Marketplace</h4><a href="listings.html">Browse Listings</a><a href="auth.html">Sell an Item</a><a href="listings.html">Categories</a></div>
+    <div class="footer-col"><h4>Account</h4><a href="auth.html">Sign Up</a><a href="auth.html">Login</a><a href="seller.html">Seller Dashboard</a><a href="admin.html">Admin Panel</a></div>
+    <div class="footer-col"><h4>Support</h4><a href="#">Help Center</a><a href="#">Safety Tips</a><a href="#">Contact Us</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 OmniMarket Kenya. All rights reserved.</span><div style="display:flex;gap:1rem;"><span>🔒 Secured</span><span>📱 M-Pesa</span><span>💳 Visa</span></div></div>
+</footer>
+
+<script src="shared.js"></script>
+<script>
+function goSearch(){window.location='listings.html?q='+encodeURIComponent(document.getElementById('navSearch').value);}
+document.addEventListener('DOMContentLoaded',()=>{
+  const grid=document.getElementById('featuredGrid');
+  PRODUCTS.forEach(p=>{
+    const badgeClass=p.badge==='Boosted'?'boosted':p.badge==='New'?'new':'';
+    grid.innerHTML+=`<a href="product.html?id=${p.id}" class="product-card">
+      <div class="product-img" style="background:#fff8f0;">${p.icon}
+        ${p.badge?`<span class="product-badge ${badgeClass}">${p.badge}</span>`:''}
+      </div>
+      <div class="product-info">
+        <h3>${p.name}</h3>
+        <div class="product-meta">
+          <div class="product-price">${fmt(p.price)}</div>
+          <div class="product-location">📍 ${p.location}</div>
+        </div>
+      </div>
+      <div class="product-actions">
+        <button class="btn-cart" onclick="event.preventDefault();addToCart(${p.id})">❤️ Save</button>
+        <button class="btn-buy" onclick="event.preventDefault();window.location='product.html?id=${p.id}'">View →</button>
+      </div>
+    </a>`;
+  });
+});
+</script>
+</body>
+</html>

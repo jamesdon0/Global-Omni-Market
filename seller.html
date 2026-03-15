@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Seller Dashboard — OmniMarket</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="shared.css"/>
+<style>
+.dash-layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 62px);}
+.sidebar-nav{background:#1a1a2e;padding:1.5rem 0;}
+.sidebar-nav .seller-info{padding:0 1.5rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:1rem;}
+.seller-avatar-big{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ff6b2b,#ff8c00);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:.7rem;}
+.seller-info .name{font-weight:800;color:#fff;font-size:.95rem;}
+.seller-info .role{font-size:.75rem;color:rgba(255,255,255,.45);margin-top:.1rem;}
+.verified-badge{display:inline-flex;align-items:center;gap:.3rem;background:rgba(76,175,80,.2);color:#81c784;border-radius:100px;padding:.2rem .55rem;font-size:.7rem;font-weight:700;margin-top:.4rem;}
+.nav-section{margin-bottom:.5rem;}
+.nav-section-label{padding:.5rem 1.5rem;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);font-weight:700;}
+.nav-item{display:flex;align-items:center;gap:.75rem;padding:.7rem 1.5rem;color:rgba(255,255,255,.6);font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s;border-left:3px solid transparent;}
+.nav-item:hover,.nav-item.active{color:#fff;background:rgba(255,255,255,.07);border-left-color:#ff6b2b;}
+.nav-item .ico{font-size:1rem;width:20px;text-align:center;}
+.dash-main{background:#f5f5f5;padding:2rem;}
+.dash-tab{display:none;}.dash-tab.active{display:block;}
+.dash-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;}
+.dash-header h1{font-family:'Playfair Display',serif;font-size:1.7rem;color:#1a1a2e;}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:2rem;}
+.stat-card{background:#fff;border-radius:16px;padding:1.4rem;border:1px solid #efefef;}
+.stat-card .icon{font-size:1.8rem;margin-bottom:.6rem;}
+.stat-card .num{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:#1a1a2e;}
+.stat-card .label{font-size:.78rem;color:#aaa;margin-top:.2rem;}
+.stat-card .change{font-size:.75rem;font-weight:700;margin-top:.3rem;}
+.change.up{color:#4caf50;}.change.down{color:#f44336;}
+.card{background:#fff;border-radius:16px;padding:1.5rem;border:1px solid #efefef;margin-bottom:1.5rem;}
+.card h3{font-size:1rem;font-weight:800;color:#1a1a2e;margin-bottom:1.2rem;}
+.listings-table{width:100%;border-collapse:collapse;}
+.listings-table th{text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:#aaa;font-weight:700;padding:.5rem .8rem;border-bottom:2px solid #f5f5f5;}
+.listings-table td{padding:.75rem .8rem;font-size:.88rem;border-bottom:1px solid #f9f9f9;color:#333;vertical-align:middle;}
+.listings-table tr:last-child td{border-bottom:none;}
+.listings-table tr:hover td{background:#fafafa;}
+.status-badge{display:inline-block;padding:.25rem .65rem;border-radius:100px;font-size:.72rem;font-weight:700;}
+.status-active{background:#e8f5e9;color:#2e7d32;}
+.status-pending{background:#fff8e1;color:#f57f17;}
+.status-boosted{background:#fff3e8;color:#ff6b2b;}
+.listing-icon{font-size:1.8rem;margin-right:.5rem;}
+.action-btns{display:flex;gap:.4rem;}
+.action-btn{border:none;border-radius:6px;padding:.3rem .7rem;font-family:'Nunito',sans-serif;font-size:.75rem;font-weight:700;cursor:pointer;transition:opacity .2s;}
+.action-btn:hover{opacity:.8;}
+.ab-edit{background:#e3f2fd;color:#1565c0;}
+.ab-delete{background:#fce4ec;color:#c62828;}
+.ab-boost{background:#fff3e8;color:#ff6b2b;}
+.boost-packages{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;}
+.boost-card{border:2px solid #efefef;border-radius:14px;padding:1.5rem;text-align:center;cursor:pointer;transition:all .2s;position:relative;}
+.boost-card:hover,.boost-card.popular{border-color:#ff6b2b;background:#fff8f0;}
+.boost-popular-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#ff6b2b;color:#fff;font-size:.7rem;font-weight:800;padding:.2rem .7rem;border-radius:100px;white-space:nowrap;}
+.boost-card .price{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:#ff6b2b;margin:1rem 0 .3rem;}
+.boost-card .period{font-size:.8rem;color:#aaa;margin-bottom:1rem;}
+.boost-card ul{list-style:none;text-align:left;display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.2rem;}
+.boost-card ul li{font-size:.83rem;color:#555;display:flex;align-items:center;gap:.4rem;}
+.boost-card ul li::before{content:'✓';color:#4caf50;font-weight:700;flex-shrink:0;}
+.orders-list{display:flex;flex-direction:column;gap:.8rem;}
+.order-row-card{display:flex;align-items:center;gap:1rem;background:#fafafa;border-radius:10px;padding:.9rem 1rem;}
+.order-icon{font-size:2rem;flex-shrink:0;}
+.order-info{flex:1;}
+.order-info h4{font-size:.9rem;font-weight:700;color:#1a1a2e;margin-bottom:.15rem;}
+.order-info p{font-size:.78rem;color:#aaa;}
+.order-amount{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#ff6b2b;flex-shrink:0;}
+.commission-note{font-size:.75rem;color:#aaa;text-align:right;}
+.new-listing-form{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.new-listing-form .full{grid-column:1/-1;}
+@media(max-width:900px){.dash-layout{grid-template-columns:1fr;}.sidebar-nav{display:none;}.stats-row{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Omni<span>Market</span></a>
+    <div style="flex:1;"></div>
+    <div class="nav-actions">
+      <a href="index.html" class="nav-link">← Marketplace</a>
+      <a href="admin.html" class="nav-link">Admin</a>
+      <span style="font-size:.85rem;color:#666;font-weight:600;">TechHub Kenya</span>
+      <a href="auth.html" class="btn-nav-outline">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="dash-layout">
+  <aside class="sidebar-nav">
+    <div class="seller-info">
+      <div class="seller-avatar-big">T</div>
+      <div class="name">TechHub Kenya</div>
+      <div class="role">Individual Seller</div>
+      <div class="verified-badge">✅ Verified</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Dashboard</div>
+      <div class="nav-item active" onclick="showTab('overview')"><span class="ico">📊</span> Overview</div>
+      <div class="nav-item" onclick="showTab('listings')"><span class="ico">📦</span> My Listings</div>
+      <div class="nav-item" onclick="showTab('orders')"><span class="ico">🛒</span> Orders</div>
+      <div class="nav-item" onclick="showTab('earnings')"><span class="ico">💰</span> Earnings</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Growth</div>
+      <div class="nav-item" onclick="showTab('boost')"><span class="ico">🚀</span> Boost Listings</div>
+      <div class="nav-item" onclick="showTab('newlisting')"><span class="ico">➕</span> New Listing</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Account</div>
+      <div class="nav-item" onclick="showTab('profile')"><span class="ico">👤</span> Profile</div>
+      <div class="nav-item"><span class="ico">⚙️</span> Settings</div>
+      <div class="nav-item"><a href="auth.html" style="color:inherit;display:flex;align-items:center;gap:.75rem;"><span class="ico">🚪</span> Logout</a></div>
+    </div>
+  </aside>
+
+  <main class="dash-main">
+
+    <!-- OVERVIEW -->
+    <div class="dash-tab active" id="tab-overview">
+      <div class="dash-header">
+        <h1>Welcome back, TechHub! 👋</h1>
+        <button class="btn-warm" onclick="showTab('newlisting')">+ New Listing</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="icon">💰</div><div class="num">KES 48,200</div><div class="label">Total Earnings (Net)</div><div class="change up">↑ 18% this month</div></div>
+        <div class="stat-card"><div class="icon">📦</div><div class="num">12</div><div class="label">Active Listings</div><div class="change up">↑ 3 new this week</div></div>
+        <div class="stat-card"><div class="icon">🛒</div><div class="num">34</div><div class="label">Orders Received</div><div class="change up">↑ 8 this week</div></div>
+        <div class="stat-card"><div class="icon">👀</div><div class="num">2,840</div><div class="label">Profile Views</div><div class="change up">↑ 24% this month</div></div>
+      </div>
+      <div class="card">
+        <h3>Recent Orders</h3>
+        <div class="orders-list">
+          <div class="order-row-card"><div class="order-icon">📱</div><div class="order-info"><h4>iPhone 13 Pro Max 256GB</h4><p>Buyer: ***john · 2 hours ago · M-Pesa</p></div><div><div class="order-amount">KES 78,200</div><div class="commission-note">After 15% commission</div></div></div>
+          <div class="order-row-card"><div class="order-icon">💻</div><div class="order-info"><h4>HP EliteBook 840 G8</h4><p>Buyer: ***grace · Yesterday · Visa</p></div><div><div class="order-amount">KES 63,750</div><div class="commission-note">After 15% commission</div></div></div>
+          <div class="order-row-card"><div class="order-icon">📺</div><div class="order-info"><h4>Samsung 55" 4K Smart TV</h4><p>Buyer: ***peter · 3 days ago · M-Pesa</p></div><div><div class="order-amount">KES 49,300</div><div class="commission-note">After 15% commission</div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📢 Boost Your Listings for More Sales</h3>
+        <p style="color:#666;font-size:.88rem;margin-bottom:1rem;">Boosted listings get 5x more views and appear at the top of search results.</p>
+        <button class="btn-warm" onclick="showTab('boost')">View Boost Packages →</button>
+      </div>
+    </div>
+
+    <!-- LISTINGS -->
+    <div class="dash-tab" id="tab-listings">
+      <div class="dash-header"><h1>My Listings</h1><button class="btn-warm" onclick="showTab('newlisting')">+ New Listing</button></div>
+      <div class="card">
+        <table class="listings-table">
+          <thead><tr><th>Item</th><th>Price</th><th>Status</th><th>Views</th><th>Actions</th></tr></thead>
+          <tbody id="listingsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="dash-tab" id="tab-orders">
+      <div class="dash-header"><h1>Orders</h1></div>
+      <div class="card">
+        <div class="orders-list">
+          <div class="order-row-card"><div class="order-icon">📱</div><div class="order-info"><h4>iPhone 13 Pro Max</h4><p>Order #OMK-00412 · John M. · Nairobi CBD · M-Pesa · 2h ago</p></div><span class="status-badge status-active">Confirmed</span></div>
+          <div class="order-row-card"><div class="order-icon">💻</div><div class="order-info"><h4>HP EliteBook 840 G8</h4><p>Order #OMK-00389 · Grace W. · Westlands · Visa · Yesterday</p></div><span class="status-badge status-pending">Pending Pickup</span></div>
+          <div class="order-row-card"><div class="order-icon">📷</div><div class="order-info"><h4>Canon EOS R50 Camera</h4><p>Order #OMK-00371 · Peter K. · Karen · M-Pesa · 4 days ago</p></div><span class="status-badge status-active">Delivered ✓</span></div>
+          <div class="order-row-card"><div class="order-icon">📺</div><div class="order-info"><h4>Samsung 55" 4K Smart TV</h4><p>Order #OMK-00354 · Mary A. · Thika · Visa · 5 days ago</p></div><span class="status-badge status-active">Delivered ✓</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EARNINGS -->
+    <div class="dash-tab" id="tab-earnings">
+      <div class="dash-header"><h1>Earnings & Commission</h1></div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="icon">💵</div><div class="num">KES 56,700</div><div class="label">Gross Sales (Month)</div></div>
+        <div class="stat-card"><div class="icon">📊</div><div class="num">KES 8,505</div><div class="label">Commission Paid (15%)</div></div>
+        <div class="stat-card"><div class="icon">💰</div><div class="num">KES 48,195</div><div class="label">Net Earnings (Month)</div></div>
+        <div class="stat-card"><div class="icon">🏦</div><div class="num">KES 12,000</div><div class="label">Pending Payout</div></div>
+      </div>
+      <div class="card">
+        <h3>Commission Breakdown</h3>
+        <p style="color:#666;font-size:.88rem;margin-bottom:1.2rem;">OmniMarket charges a <strong>15% platform commission</strong> on each successful sale. This covers payment processing, buyer protection, and platform maintenance.</p>
+        <table class="listings-table">
+          <thead><tr><th>Date</th><th>Item</th><th>Sale Price</th><th>Commission (15%)</th><th>You Received</th></tr></thead>
+          <tbody>
+            <tr><td>12 Mar 2026</td><td>📱 iPhone 13 Pro</td><td>KES 92,000</td><td style="color:#f44336;">KES 13,800</td><td style="color:#4caf50;font-weight:700;">KES 78,200</td></tr>
+            <tr><td>10 Mar 2026</td><td>💻 HP EliteBook</td><td>KES 75,000</td><td style="color:#f44336;">KES 11,250</td><td style="color:#4caf50;font-weight:700;">KES 63,750</td></tr>
+            <tr><td>08 Mar 2026</td><td>📺 Samsung TV</td><td>KES 58,000</td><td style="color:#f44336;">KES 8,700</td><td style="color:#4caf50;font-weight:700;">KES 49,300</td></tr>
+          </tbody>
+        </table>
+        <button class="btn-warm" style="margin-top:1.2rem;" onclick="showToast('Payout request sent to M-Pesa ✓','success')">Request Payout to M-Pesa</button>
+      </div>
+    </div>
+
+    <!-- BOOST -->
+    <div class="dash-tab" id="tab-boost">
+      <div class="dash-header"><h1>Boost Your Listings</h1></div>
+      <p style="color:#666;margin-bottom:2rem;font-size:.95rem;">Get more views, more offers, and more sales with OmniMarket's promotion packages. Boosted listings appear at the top of search results and category pages.</p>
+      <div class="boost-packages">
+        <div class="boost-card">
+          <div style="font-size:2rem;">⚡</div>
+          <div style="font-weight:800;font-size:1rem;margin-top:.5rem;">Starter Boost</div>
+          <div class="price">KES 500</div>
+          <div class="period">per listing / 7 days</div>
+          <ul><li>Top of category page</li><li>2x more visibility</li><li>Featured badge</li><li>Performance analytics</li></ul>
+          <button class="btn-outline" onclick="showToast('Starter Boost activated! 🚀','success')">Activate</button>
+        </div>
+        <div class="boost-card popular">
+          <div class="boost-popular-badge">Most Popular</div>
+          <div style="font-size:2rem;">🚀</div>
+          <div style="font-weight:800;font-size:1rem;margin-top:.5rem;">Pro Boost</div>
+          <div class="price">KES 1,200</div>
+          <div class="period">per listing / 14 days</div>
+          <ul><li>Homepage featured slot</li><li>5x more visibility</li><li>Verified boost badge</li><li>Priority search ranking</li><li>Detailed analytics</li></ul>
+          <button class="btn-warm" onclick="showToast('Pro Boost activated! 🚀🚀','success')">Activate</button>
+        </div>
+        <div class="boost-card">
+          <div style="font-size:2rem;">👑</div>
+          <div style="font-weight:800;font-size:1rem;margin-top:.5rem;">Premium Seller</div>
+          <div class="price">KES 3,500</div>
+          <div class="period">per month (all listings)</div>
+          <ul><li>All listings boosted</li><li>Premium seller badge</li><li>10x visibility boost</li><li>Featured seller spotlight</li><li>Priority support</li><li>Custom store page</li></ul>
+          <button class="btn-dark" onclick="showToast('Premium Seller activated! 👑','success')">Go Premium</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW LISTING -->
+    <div class="dash-tab" id="tab-newlisting">
+      <div class="dash-header"><h1>Create New Listing</h1></div>
+      <div class="card">
+        <div class="new-listing-form">
+          <div class="form-group full"><label>Item Title</label><input type="text" placeholder="e.g. iPhone 13 Pro Max 256GB — Midnight Black"/></div>
+          <div class="form-group"><label>Category</label><select><option>Electronics</option><option>Vehicles</option><option>Property</option><option>Fashion</option><option>Furniture</option><option>Appliances</option></select></div>
+          <div class="form-group"><label>Condition</label><select><option>New</option><option>Used — Like New</option><option>Used — Good</option><option>Used — Fair</option></select></div>
+          <div class="form-group"><label>Price (KES)</label><input type="number" placeholder="0"/></div>
+          <div class="form-group"><label>Location</label><input type="text" placeholder="e.g. Westlands, Nairobi"/></div>
+          <div class="form-group full"><label>Description</label><textarea placeholder="Describe your item — condition, age, what's included, reason for selling..."></textarea></div>
+          <div class="form-group full"><label>Photos (up to 8)</label>
+            <div style="border:2px dashed #e8e8e8;border-radius:10px;padding:2rem;text-align:center;cursor:pointer;color:#aaa;font-size:.9rem;">
+              📸 Click to upload photos<br/><span style="font-size:.78rem;">Supported: JPG, PNG, WEBP · Max 5MB each</span>
+            </div>
+          </div>
+          <div class="form-group full">
+            <label style="display:flex;align-items:center;gap:.6rem;cursor:pointer;font-size:.88rem;text-transform:none;letter-spacing:0;">
+              <input type="checkbox" style="accent-color:#ff6b2b;width:16px;height:16px;">
+              Allow buyers to make offers / bargain on this listing
+            </label>
+          </div>
+        </div>
+        <div style="display:flex;gap:1rem;margin-top:.5rem;">
+          <button class="btn-warm" onclick="showToast('Listing published successfully! 🎉','success')">Publish Listing</button>
+          <button class="btn-outline" onclick="showToast('Saved as draft','success')">Save as Draft</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="dash-tab" id="tab-profile">
+      <div class="dash-header"><h1>Seller Profile</h1></div>
+      <div class="card">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="form-group"><label>Business / Display Name</label><input type="text" value="TechHub Kenya"/></div>
+          <div class="form-group"><label>Phone Number</label><input type="tel" value="0712 345 678"/></div>
+          <div class="form-group"><label>Email</label><input type="email" value="info@techhub.co.ke"/></div>
+          <div class="form-group"><label>Physical Location</label><input type="text" value="Westlands, Nairobi"/></div>
+          <div class="form-group"><label>National ID / Reg No.</label><input type="text" value="12345678"/></div>
+          <div class="form-group"><label>Website</label><input type="url" value="https://techHub.co.ke"/></div>
+          <div class="form-group" style="grid-column:1/-1;"><label>Short Bio / Description</label><textarea>We sell quality electronics and gadgets. All items are tested before sale. Fast delivery across Nairobi.</textarea></div>
+        </div>
+        <button class="btn-warm" onclick="showToast('Profile updated! ✓','success')">Save Changes</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="shared.js"></script>
+<script>
+function showTab(id){
+  document.querySelectorAll('.dash-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event&&event.currentTarget&&event.currentTarget.classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const tbody=document.getElementById('listingsTableBody');
+  PRODUCTS.slice(0,6).forEach(p=>{
+    const views=Math.floor(Math.random()*500+50);
+    const status=p.badge==='Boosted'?'boosted':'active';
+    tbody.innerHTML+=`<tr>
+      <td><span class="listing-icon">${p.icon}</span>${p.name}</td>
+      <td><strong>${fmt(p.price)}</strong></td>
+      <td><span class="status-badge status-${status}">${p.badge||'Active'}</span></td>
+      <td>${views}</td>
+      <td><div class="action-btns">
+        <button class="action-btn ab-edit">Edit</button>
+        <button class="action-btn ab-boost" onclick="showToast('Boost package opened! 🚀','success')">Boost</button>
+        <button class="action-btn ab-delete" onclick="showToast('Listing removed','error')">Delete</button>
+      </div></td>
+    </tr>`;
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Browse Listings — OmniMarket</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="shared.css"/>
+<style>
+.page-header{background:linear-gradient(135deg,#ff6b2b,#ff8c00);padding:2.5rem 2rem;}
+.page-header h1{font-family:'Playfair Display',serif;color:#fff;font-size:2rem;margin-bottom:.5rem;}
+.page-header p{color:rgba(255,255,255,.8);font-size:.9rem;}
+.listings-layout{max-width:1200px;margin:0 auto;padding:2rem;display:grid;grid-template-columns:260px 1fr;gap:2rem;align-items:start;}
+/* SIDEBAR */
+.sidebar{background:#fff;border-radius:16px;padding:1.5rem;border:1px solid #f0f0f0;position:sticky;top:80px;}
+.filter-section{margin-bottom:1.5rem;border-bottom:1px solid #f5f5f5;padding-bottom:1.5rem;}
+.filter-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.filter-section h4{font-size:.82rem;font-weight:800;color:#333;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.8rem;}
+.filter-option{display:flex;align-items:center;gap:.6rem;margin-bottom:.55rem;cursor:pointer;}
+.filter-option input[type=checkbox]{accent-color:#ff6b2b;width:15px;height:15px;cursor:pointer;}
+.filter-option label{font-size:.88rem;color:#555;cursor:pointer;font-weight:500;}
+.filter-option .count{margin-left:auto;font-size:.72rem;color:#aaa;font-weight:600;}
+.price-inputs{display:flex;gap:.5rem;align-items:center;}
+.price-inputs input{flex:1;border:2px solid #e8e8e8;border-radius:8px;padding:.45rem .6rem;font-family:'Nunito',sans-serif;font-size:.85rem;color:#333;outline:none;}
+.price-inputs input:focus{border-color:#ff8c00;}
+.price-inputs span{color:#aaa;font-size:.85rem;}
+.btn-apply{width:100%;background:linear-gradient(135deg,#ff6b2b,#ff8c00);color:#fff;border:none;border-radius:8px;padding:.6rem;font-family:'Nunito',sans-serif;font-weight:800;font-size:.88rem;cursor:pointer;margin-top:.8rem;}
+/* MAIN */
+.listings-main{}
+.listings-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;}
+.results-count{font-size:.88rem;color:#666;font-weight:600;}
+.results-count strong{color:#1a1a2e;}
+.toolbar-right{display:flex;align-items:center;gap:.8rem;}
+.sort-select{border:2px solid #e8e8e8;border-radius:8px;padding:.4rem .8rem;font-family:'Nunito',sans-serif;font-size:.85rem;color:#333;outline:none;background:#fff;}
+.sort-select:focus{border-color:#ff8c00;}
+.view-toggle{display:flex;border:2px solid #e8e8e8;border-radius:8px;overflow:hidden;}
+.view-btn{background:#fff;border:none;padding:.4rem .7rem;cursor:pointer;font-size:1rem;transition:background .2s;}
+.view-btn.active{background:#ff6b2b;color:#fff;}
+.search-bar-page{background:#fff;border:2px solid #e8e8e8;border-radius:10px;display:flex;overflow:hidden;margin-bottom:1.5rem;transition:border-color .2s;}
+.search-bar-page:focus-within{border-color:#ff8c00;}
+.search-bar-page input{flex:1;border:none;outline:none;padding:.65rem 1rem;font-family:'Nunito',sans-serif;font-size:.95rem;color:#333;}
+.search-bar-page button{background:linear-gradient(135deg,#ff6b2b,#ff8c00);border:none;padding:.65rem 1.2rem;cursor:pointer;font-size:1rem;color:#fff;font-weight:700;font-family:'Nunito',sans-serif;}
+/* GRID */
+.grid-view{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.2rem;}
+.list-view{display:flex;flex-direction:column;gap:.8rem;}
+.list-card{background:#fff;border-radius:14px;border:1px solid #efefef;display:flex;gap:1.2rem;padding:1rem;transition:all .2s;text-decoration:none;color:inherit;}
+.list-card:hover{box-shadow:0 4px 20px rgba(255,107,43,.12);border-color:#ffd4b8;}
+.list-card-img{width:120px;height:100px;border-radius:10px;background:#fff8f0;display:flex;align-items:center;justify-content:center;font-size:2.5rem;flex-shrink:0;}
+.list-card-body{flex:1;}
+.list-card-body h3{font-size:.95rem;font-weight:700;color:#1a1a2e;margin-bottom:.3rem;}
+.list-card-body .price{font-size:1.1rem;font-weight:900;color:#ff6b2b;margin-bottom:.3rem;}
+.list-card-body .meta{display:flex;gap:1rem;font-size:.78rem;color:#aaa;}
+.list-card-actions{display:flex;flex-direction:column;gap:.4rem;justify-content:center;}
+.product-card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #efefef;transition:all .25s;cursor:pointer;text-decoration:none;display:block;}
+.product-card:hover{box-shadow:0 8px 28px rgba(255,107,43,.14);transform:translateY(-4px);border-color:#ffd4b8;}
+.product-img{width:100%;height:160px;display:flex;align-items:center;justify-content:center;position:relative;font-size:3rem;}
+.product-badge{position:absolute;top:.6rem;left:.6rem;background:#ff6b2b;color:#fff;font-size:.62rem;font-weight:800;padding:.2rem .55rem;border-radius:100px;text-transform:uppercase;}
+.product-badge.boosted{background:#f59e0b;}
+.product-badge.new{background:#4caf50;}
+.product-info{padding:.8rem .9rem;}
+.product-info h3{font-size:.85rem;font-weight:700;color:#1a1a2e;margin-bottom:.3rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.product-meta{display:flex;justify-content:space-between;align-items:center;}
+.product-price{font-size:1rem;font-weight:900;color:#ff6b2b;}
+.product-location{font-size:.7rem;color:#aaa;}
+.product-actions{display:flex;gap:.4rem;padding:.6rem .8rem;border-top:1px solid #f5f5f5;}
+.btn-cart{flex:1;background:#fff3e8;color:#ff6b2b;border:none;border-radius:7px;padding:.4rem;font-family:'Nunito',sans-serif;font-weight:700;font-size:.75rem;cursor:pointer;}
+.btn-cart:hover{background:#ffe0c8;}
+.btn-buy{flex:1;background:linear-gradient(135deg,#ff6b2b,#ff8c00);color:#fff;border:none;border-radius:7px;padding:.4rem;font-family:'Nunito',sans-serif;font-weight:700;font-size:.75rem;cursor:pointer;}
+.no-results{text-align:center;padding:4rem 2rem;color:#aaa;}
+.no-results .icon{font-size:3rem;margin-bottom:1rem;}
+.active-filters{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem;}
+.filter-chip{background:#fff3e8;color:#ff6b2b;border:1px solid #ffd4b8;border-radius:100px;padding:.25rem .75rem;font-size:.78rem;font-weight:700;display:flex;align-items:center;gap:.4rem;}
+.filter-chip button{background:none;border:none;cursor:pointer;color:#ff6b2b;font-size:.9rem;padding:0;line-height:1;}
+@media(max-width:900px){.listings-layout{grid-template-columns:1fr;}.sidebar{position:static;}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Omni<span>Market</span></a>
+    <div class="nav-search-bar">
+      <input type="text" id="navSearch" placeholder="Search listings..."/>
+      <button onclick="applySearch()">🔍</button>
+    </div>
+    <div class="nav-actions">
+      <a href="listings.html" class="nav-link" style="color:#ff6b2b;">Browse</a>
+      <a href="seller.html" class="nav-link">Sell</a>
+      <a href="auth.html" class="btn-nav-outline">Login</a>
+      <a href="auth.html" class="btn-nav-fill">Sign Up</a>
+      <a href="#" class="cart-btn">🛒<span class="cart-count">0</span></a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="max-w">
+    <h1>Browse Listings</h1>
+    <p>Discover thousands of products from verified sellers across Kenya</p>
+  </div>
+</div>
+
+<div class="listings-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="filter-section">
+      <h4>Category</h4>
+      <div class="filter-option"><input type="checkbox" id="c1" onchange="filterProducts()"><label for="c1">Electronics <span class="count">2,450</span></label></div>
+      <div class="filter-option"><input type="checkbox" id="c2" onchange="filterProducts()"><label for="c2">Vehicles <span class="count">1,830</span></label></div>
+      <div class="filter-option"><input type="checkbox" id="c3" onchange="filterProducts()"><label for="c3">Property <span class="count">980</span></label></div>
+      <div class="filter-option"><input type="checkbox" id="c4" onchange="filterProducts()"><label for="c4">Fashion <span class="count">3,200</span></label></div>
+      <div class="filter-option"><input type="checkbox" id="c5" onchange="filterProducts()"><label for="c5">Furniture <span class="count">670</span></label></div>
+      <div class="filter-option"><input type="checkbox" id="c6" onchange="filterProducts()"><label for="c6">Appliances <span class="count">760</span></label></div>
+    </div>
+    <div class="filter-section">
+      <h4>Price Range (KES)</h4>
+      <div class="price-inputs">
+        <input type="number" id="priceMin" placeholder="Min" />
+        <span>–</span>
+        <input type="number" id="priceMax" placeholder="Max" />
+      </div>
+      <button class="btn-apply" onclick="filterProducts()">Apply Filters</button>
+    </div>
+    <div class="filter-section">
+      <h4>Location</h4>
+      <div class="filter-option"><input type="checkbox" id="l1" onchange="filterProducts()"><label for="l1">Nairobi</label></div>
+      <div class="filter-option"><input type="checkbox" id="l2" onchange="filterProducts()"><label for="l2">Mombasa</label></div>
+      <div class="filter-option"><input type="checkbox" id="l3" onchange="filterProducts()"><label for="l3">Kisumu</label></div>
+      <div class="filter-option"><input type="checkbox" id="l4" onchange="filterProducts()"><label for="l4">Nakuru</label></div>
+    </div>
+    <div class="filter-section">
+      <h4>Seller Type</h4>
+      <div class="filter-option"><input type="checkbox" id="sv" onchange="filterProducts()"><label for="sv">✅ Verified Only</label></div>
+      <div class="filter-option"><input type="checkbox" id="sb" onchange="filterProducts()"><label for="sb">🚀 Boosted Listings</label></div>
+    </div>
+    <div class="filter-section" style="border-bottom:none;padding-bottom:0;">
+      <button class="btn-apply" style="background:#f5f5f5;color:#666;" onclick="clearFilters()">Clear All Filters</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="listings-main">
+    <div class="search-bar-page">
+      <input type="text" id="searchInput" placeholder="Search listings..." />
+      <button onclick="applySearch()">Search</button>
+    </div>
+    <div class="active-filters" id="activeFilters"></div>
+    <div class="listings-toolbar">
+      <div class="results-count" id="resultsCount"><strong>12</strong> listings found</div>
+      <div class="toolbar-right">
+        <select class="sort-select" id="sortSelect" onchange="filterProducts()">
+          <option value="default">Sort: Featured</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="newest">Newest First</option>
+        </select>
+        <div class="view-toggle">
+          <button class="view-btn active" id="gridBtn" onclick="setView('grid')">⊞</button>
+          <button class="view-btn" id="listBtn" onclick="setView('list')">☰</button>
+        </div>
+      </div>
+    </div>
+    <div id="productGrid" class="grid-view"></div>
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand"><div class="nav-logo">Omni<span style="color:#ff8c00;">Market</span></div><p>Kenya's most trusted marketplace.</p></div>
+    <div class="footer-col"><h4>Marketplace</h4><a href="listings.html">Browse</a><a href="auth.html">Sell</a></div>
+    <div class="footer-col"><h4>Account</h4><a href="auth.html">Login</a><a href="auth.html">Register</a></div>
+    <div class="footer-col"><h4>Help</h4><a href="#">Support</a><a href="#">Safety</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2026 OmniMarket Kenya</span></div>
+</footer>
+
+<script src="shared.js"></script>
+<script>
+let currentView='grid';
+let filtered=[...PRODUCTS];
+
+function setView(v){
+  currentView=v;
+  document.getElementById('gridBtn').classList.toggle('active',v==='grid');
+  document.getElementById('listBtn').classList.toggle('active',v==='list');
+  renderProducts(filtered);
+}
+
+function applySearch(){
+  filterProducts();
+}
+
+function filterProducts(){
+  const q=(document.getElementById('searchInput').value||document.getElementById('navSearch').value).toLowerCase();
+  const minP=Number(document.getElementById('priceMin').value)||0;
+  const maxP=Number(document.getElementById('priceMax').value)||Infinity;
+  const verifiedOnly=document.getElementById('sv').checked;
+  const boostedOnly=document.getElementById('sb').checked;
+  const sort=document.getElementById('sortSelect').value;
+
+  filtered=PRODUCTS.filter(p=>{
+    if(q&&!p.name.toLowerCase().includes(q)&&!p.cat.toLowerCase().includes(q)&&!p.location.toLowerCase().includes(q))return false;
+    if(p.price<minP||p.price>maxP)return false;
+    if(verifiedOnly&&!p.verified)return false;
+    if(boostedOnly&&p.badge!=='Boosted')return false;
+    return true;
+  });
+
+  if(sort==='price_asc')filtered.sort((a,b)=>a.price-b.price);
+  else if(sort==='price_desc')filtered.sort((a,b)=>b.price-a.price);
+  else if(sort==='newest')filtered.sort((a,b)=>b.id-a.id);
+
+  document.getElementById('resultsCount').innerHTML=`<strong>${filtered.length}</strong> listings found`;
+  renderProducts(filtered);
+}
+
+function clearFilters(){
+  document.querySelectorAll('.sidebar input').forEach(i=>i.type==='checkbox'?i.checked=false:i.value='');
+  document.getElementById('searchInput').value='';
+  filterProducts();
+}
+
+function renderProducts(list){
+  const grid=document.getElementById('productGrid');
+  if(!list.length){
+    grid.innerHTML=`<div class="no-results"><div class="icon">🔍</div><h3>No listings found</h3><p>Try adjusting your filters or search terms.</p></div>`;
+    return;
+  }
+  if(currentView==='grid'){
+    grid.className='grid-view';
+    grid.innerHTML=list.map(p=>{
+      const bc=p.badge==='Boosted'?'boosted':p.badge==='New'?'new':'';
+      return `<a href="product.html?id=${p.id}" class="product-card">
+        <div class="product-img" style="background:#fff8f0;">${p.icon}
+          ${p.badge?`<span class="product-badge ${bc}">${p.badge}</span>`:''}
+          ${p.verified?'<span class="product-badge" style="left:auto;right:.6rem;background:#2e7d32;">✓ Verified</span>':''}
+        </div>
+        <div class="product-info">
+          <h3>${p.name}</h3>
+          <div class="product-meta">
+            <div class="product-price">${fmt(p.price)}</div>
+            <div class="product-location">📍 ${p.location}</div>
+          </div>
+        </div>
+        <div class="product-actions">
+          <button class="btn-cart" onclick="event.preventDefault();addToCart(${p.id})">❤️ Save</button>
+          <button class="btn-buy" onclick="event.preventDefault();window.location='product.html?id=${p.id}'">View →</button>
+        </div>
+      </a>`;
+    }).join('');
+  } else {
+    grid.className='list-view';
+    grid.innerHTML=list.map(p=>`
+      <a href="product.html?id=${p.id}" class="list-card">
+        <div class="list-card-img">${p.icon}</div>
+        <div class="list-card-body">
+          <h3>${p.name}</h3>
+          <div class="price">${fmt(p.price)}${p.originalPrice?` <span style="text-decoration:line-through;color:#aaa;font-size:.85rem;">${fmt(p.originalPrice)}</span>`:''}</div>
+          <div class="meta">
+            <span>📍 ${p.location}</span>
+            <span>🏷️ ${p.cat}</span>
+            ${p.verified?'<span style="color:#2e7d32;font-weight:700;">✅ Verified</span>':''}
+          </div>
+        </div>
+        <div class="list-card-actions">
+          <button class="btn-buy" onclick="event.preventDefault();window.location='product.html?id=${p.id}'">View Deal</button>
+          <button class="btn-cart" onclick="event.preventDefault();addToCart(${p.id})">❤️ Save</button>
+        </div>
+      </a>`).join('');
+  }
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const params=new URLSearchParams(window.location.search);
+  if(params.get('q'))document.getElementById('searchInput').value=params.get('q');
+  filterProducts();
+});
+</script>
+</body>
+</html>
